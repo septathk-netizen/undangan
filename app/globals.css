@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-cream: #f4eee0;
+  --color-cream-light: #f7f2e8;
+  --color-ink: #3a3d2e;
+  --color-name: #56603f;
+  --color-sage: #5e6a41;
+  --color-sage-dark: #4e5836;
+  --color-gold: #a89968;
+  --font-serif: var(--nf-serif), Georgia, serif;
+  --font-script: var(--nf-script), cursive;
+}
+
+body {
+  background: #e9e3d2;
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+}

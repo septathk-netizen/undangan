@@ -1,16 +1,21 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
+import { db, dbReady } from "@/lib/db";
 import { invitation as cfg } from "@/config/invitation";
 import InvitationView, { type InvitationData } from "@/components/InvitationView";
 
 async function load(slug: string) {
-  if (slug !== cfg.slug) return null;
-  return db.invitation.findUnique({
-    where: { slug },
-    include: { wishes: { where: { isVisible: true }, orderBy: { createdAt: "desc" }, take: 30 } },
-  });
+  if (slug !== cfg.slug || !dbReady) return null;
+  try {
+    return await db.invitation.findUnique({
+      where: { slug },
+      include: { wishes: { where: { isVisible: true }, orderBy: { createdAt: "desc" }, take: 30 } },
+    });
+  } catch {
+    // Database tidak bisa dihubungi: tetap tampilkan undangan dari config.
+    return null;
+  }
 }
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
@@ -27,11 +32,21 @@ async function Content({ params, searchParams }: PageProps<"/[slug]">) {
   const { slug } = await params;
   const sp = await searchParams;
   const inv = await load(slug);
-  if (!inv || inv.status !== "published") notFound();
+  if (slug !== cfg.slug) notFound();
+  if (inv && inv.status !== "published") notFound();
 
   const token = typeof sp.to === "string" ? sp.to : undefined;
-  const guest = token ? await db.guest.findFirst({ where: { token, invitationId: inv.id } }) : null;
-  if (guest && !guest.openedAt) await db.guest.update({ where: { id: guest.id }, data: { openedAt: new Date() } });
+  let guest: { id: string; token: string; name: string; openedAt: Date | null } | null = null;
+  if (inv && token) {
+    try {
+      guest = await db.guest.findFirst({ where: { token, invitationId: inv.id } });
+      if (guest && !guest.openedAt) {
+        await db.guest.update({ where: { id: guest.id }, data: { openedAt: new Date() } });
+      }
+    } catch {
+      guest = null;
+    }
+  }
 
   const data: InvitationData = {
     slug: cfg.slug,
@@ -56,7 +71,7 @@ async function Content({ params, searchParams }: PageProps<"/[slug]">) {
       mapsUrl: e.mapsUrl ?? null,
     })),
     photos: cfg.photos.map((imageUrl, i) => ({ id: `photo-${i}`, imageUrl })),
-    wishes: inv.wishes.map((w) => ({ id: w.id, fullName: w.fullName, message: w.message })),
+    wishes: (inv?.wishes ?? []).map((w) => ({ id: w.id, fullName: w.fullName, message: w.message })),
   };
   return <InvitationView data={data} />;
 }

@@ -1,10 +1,10 @@
-// Dev: SQLite (tanpa setup). Produksi: ganti provider ke "postgresql" / "mysql" lalu migrate ulang.
+// Database: PostgreSQL (mis. Neon / Supabase). Isi DATABASE_URL di .env dan di pengaturan Vercel.
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

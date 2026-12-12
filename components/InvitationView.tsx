@@ -8,8 +8,8 @@ type EventItem = { id: string; name: string; startAt: string; endAt: string | nu
 
 export type InvitationData = {
   slug: string;
-  token?: string;
   guestName: string | null;
+  senderName: string;
   weddingDate: string;
   rsvpDeadline: string | null;
   quoteText: string | null;
@@ -109,7 +109,7 @@ function RsvpForm({ d }: { d: InvitationData }) {
     const res = await fetch("/api/rsvp", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug: d.slug, token: d.token, fullName: f.get("fullName"), whatsapp: f.get("whatsapp"), addressCompany: f.get("addressCompany"), position: f.get("position"), response: f.get("response") }),
+      body: JSON.stringify({ slug: d.slug, fullName: f.get("fullName"), whatsapp: f.get("whatsapp"), addressCompany: f.get("addressCompany"), position: f.get("position"), response: f.get("response") }),
     });
     if (res.ok) return setState("done");
     setError((await res.json().catch(() => null))?.error ?? "Gagal mengirim, coba lagi.");
@@ -160,7 +160,7 @@ function WishesSection({ d }: { d: InvitationData }) {
     const res = await fetch("/api/wishes", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug: d.slug, token: d.token, fullName: f.get("fullName"), address: f.get("address"), message: f.get("message") }),
+      body: JSON.stringify({ slug: d.slug, fullName: f.get("fullName"), address: f.get("address"), message: f.get("message") }),
     });
     setSending(false);
     const json = await res.json().catch(() => null);
@@ -289,7 +289,12 @@ export default function InvitationView({ data: d }: { data: InvitationData }) {
           <div className="flex items-center gap-3 pt-5"><span className="h-px w-12 bg-gold" /><span className="text-[16px] font-semibold">{dateText}</span><span className="h-px w-12 bg-gold" /></div>
         </div>
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3.5 px-8 pb-10">
-          {d.guestName && <p className="text-[14px]">Kepada Yth. <b>{d.guestName}</b></p>}
+          {d.guestName && (
+            <div className="flex flex-col items-center gap-0.5 text-center">
+              <p className="text-[14px]">Kepada Yth. <b>{d.guestName}</b></p>
+              <p className="text-[13px] text-sage">dari {d.senderName}</p>
+            </div>
+          )}
           <p className="text-center text-[16px] leading-normal">{d.texts.welcome}</p>
           <button onClick={open} className="h-[52px] w-full rounded-full bg-sage text-[16px] font-semibold tracking-wide text-cream-light">Buka Undangan</button>
           <span className="text-[12px] text-sage">Geser ke bawah untuk melihat detail</span>
@@ -313,6 +318,7 @@ export default function InvitationView({ data: d }: { data: InvitationData }) {
             <div className="absolute inset-x-0 top-[570px] flex flex-col items-center gap-2 text-center">
               <span className={label}>DEAR</span>
               <div className="flex items-center gap-2.5"><span className="h-px w-10 bg-gold" /><span className="max-w-[200px] text-[14px] font-semibold">{d.guestName ?? "Bapak/Ibu/Saudara/i di tempat"}</span><span className="h-px w-10 bg-gold" /></div>
+              <span className="text-[13px] text-sage">dari {d.senderName}</span>
             </div>
           </section>
 

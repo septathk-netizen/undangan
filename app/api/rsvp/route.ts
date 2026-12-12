@@ -1,42 +1,33 @@
 import { NextResponse } from "next/server";
-import { db, dbReady, DB_DISABLED_MESSAGE } from "@/lib/db";
-import { invitation as cfg } from "@/config/invitation";
+import { getInvitation } from "@/config/undangan";
+import { appendRow, nowWib, sheetsReady, SHEETS_DISABLED_MESSAGE } from "@/lib/sheets";
 import { rsvpSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
-  if (!dbReady) return NextResponse.json({ error: DB_DISABLED_MESSAGE }, { status: 503 });
   const parsed = rsvpSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Data tidak valid" }, { status: 400 });
   }
   const d = parsed.data;
-  if (d.slug !== cfg.slug) return NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 });
+  const cfg = getInvitation(d.slug);
+  if (!cfg) return NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 });
   if (cfg.rsvpDeadline && new Date(cfg.rsvpDeadline) < new Date()) {
     return NextResponse.json({ error: "Batas konfirmasi sudah lewat" }, { status: 410 });
   }
-  try {
-    const inv = await db.invitation.findUnique({ where: { slug: d.slug } });
-    if (!inv || inv.status !== "published") return NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 });
+  if (!sheetsReady(cfg.sheetId)) return NextResponse.json({ error: SHEETS_DISABLED_MESSAGE }, { status: 503 });
 
-    const guest = d.token ? await db.guest.findFirst({ where: { token: d.token, invitationId: inv.id } }) : null;
-    const data = {
-      fullName: d.fullName,
-      whatsapp: d.whatsapp,
-      addressCompany: d.addressCompany || null,
-      position: d.position || null,
-      response: d.response,
-    };
-    if (guest) {
-      await db.rsvp.upsert({
-        where: { guestId: guest.id },
-        update: data,
-        create: { ...data, invitationId: inv.id, guestId: guest.id },
-      });
-    } else {
-      await db.rsvp.create({ data: { ...data, invitationId: inv.id } });
-    }
+  try {
+    await appendRow(cfg.sheetId, "RSVP", [
+      nowWib(),
+      d.fullName,
+      d.whatsapp,
+      d.addressCompany ?? "",
+      d.position ?? "",
+      d.response === "attending" ? "Hadir" : "Tidak hadir",
+    ]);
     return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ error: DB_DISABLED_MESSAGE }, { status: 503 });
+  } catch (e) {
+    console.error("Gagal menulis RSVP ke Google Sheet:", e);
+    return NextResponse.json({ error: "Gagal menyimpan, coba lagi sebentar lagi." }, { status: 502 });
   }
 }

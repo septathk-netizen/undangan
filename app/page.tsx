@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { invitation } from "@/config/invitation";
+import { daftarUndangan } from "@/config/undangan";
 
 export default function Home() {
-  redirect(`/${invitation.slug}`);
+  redirect(`/${daftarUndangan[0].slug}`);
 }

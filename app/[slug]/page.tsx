@@ -1,26 +1,16 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { db, dbReady } from "@/lib/db";
-import { invitation as cfg } from "@/config/invitation";
+import { getInvitation } from "@/config/undangan";
+import { readWishes } from "@/lib/sheets";
 import InvitationView, { type InvitationData } from "@/components/InvitationView";
 
-async function load(slug: string) {
-  if (slug !== cfg.slug || !dbReady) return null;
-  try {
-    return await db.invitation.findUnique({
-      where: { slug },
-      include: { wishes: { where: { isVisible: true }, orderBy: { createdAt: "desc" }, take: 30 } },
-    });
-  } catch {
-    // Database tidak bisa dihubungi: tetap tampilkan undangan dari config.
-    return null;
-  }
-}
+const fromQuery = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim().slice(0, 80) || null : null);
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  if (slug !== cfg.slug) return {};
+  const cfg = getInvitation(slug);
+  if (!cfg) return {};
   return {
     title: `Undangan Pernikahan ${cfg.title}`,
     description: "Kami mengundang Anda di hari bahagia kami.",
@@ -30,28 +20,14 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
 
 async function Content({ params, searchParams }: PageProps<"/[slug]">) {
   const { slug } = await params;
+  const cfg = getInvitation(slug);
+  if (!cfg) notFound();
   const sp = await searchParams;
-  const inv = await load(slug);
-  if (slug !== cfg.slug) notFound();
-  if (inv && inv.status !== "published") notFound();
-
-  const token = typeof sp.to === "string" ? sp.to : undefined;
-  let guest: { id: string; token: string; name: string; openedAt: Date | null } | null = null;
-  if (inv && token) {
-    try {
-      guest = await db.guest.findFirst({ where: { token, invitationId: inv.id } });
-      if (guest && !guest.openedAt) {
-        await db.guest.update({ where: { id: guest.id }, data: { openedAt: new Date() } });
-      }
-    } catch {
-      guest = null;
-    }
-  }
 
   const data: InvitationData = {
     slug: cfg.slug,
-    token: guest?.token,
-    guestName: guest?.name ?? null,
+    guestName: fromQuery(sp.to),
+    senderName: fromQuery(sp.from) ?? cfg.sender,
     weddingDate: new Date(cfg.weddingDate).toISOString(),
     rsvpDeadline: cfg.rsvpDeadline ? new Date(cfg.rsvpDeadline).toISOString() : null,
     quoteText: cfg.quote.text,
@@ -71,7 +47,7 @@ async function Content({ params, searchParams }: PageProps<"/[slug]">) {
       mapsUrl: e.mapsUrl ?? null,
     })),
     photos: cfg.photos.map((imageUrl, i) => ({ id: `photo-${i}`, imageUrl })),
-    wishes: (inv?.wishes ?? []).map((w) => ({ id: w.id, fullName: w.fullName, message: w.message })),
+    wishes: await readWishes(cfg.sheetId),
   };
   return <InvitationView data={data} />;
 }

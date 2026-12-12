@@ -1,41 +1,36 @@
 // =====================================================================
-//  FILE PENGATURAN UNDANGAN - ini satu-satunya file yang perlu kamu edit.
-//  Ubah isinya, simpan (Ctrl+S), lalu refresh browser. Tidak perlu perintah lain.
+//  PENGATURAN UNDANGAN: Raka & Nadia
+//  Ubah isinya, simpan (Ctrl+S), lalu refresh browser.
 //
 //  Tips:
 //  - Tanggal ditulis: "TAHUN-BULAN-TANGGALTJAM:MENIT:00+07:00" (07:00 = WIB).
 //  - Foto baru: taruh di folder  public/foto/  lalu tulis "/foto/namafile.jpg".
-//  - Jangan ganti "slug" kecuali kamu paham (lihat catatan di bawah).
+//
+//  MEMBUAT UNDANGAN BARU:
+//  1. Salin file ini jadi nama baru, mis.  config/undangan/budi-sari.ts
+//  2. Ganti "slug" (jadi alamat web: situskamu.com/budi-sari) dan semua isinya.
+//  3. Daftarkan di  config/undangan/index.ts
+//  4. Buat Google Sheet kosong, share ke email robot (Editor), tempel ID-nya di "sheetId",
+//     lalu jalankan:  npm run siapkan-sheet -- budi-sari
 // =====================================================================
 
-type Orang = {
-  role: "groom" | "bride"; // groom = mempelai pria, bride = mempelai wanita
-  nickname: string; // nama panggilan (tampil besar di cover)
-  fullName: string;
-  fatherName: string;
-  motherName: string;
-  photoUrl: string; // foto mempelai
-  frameUrl: string; // bingkai/hiasan di belakang foto
-  instagram: string; // tanpa tanda @
-};
+import type { Undangan } from "../types";
 
-type Acara = {
-  name: string;
-  startAt: string;
-  endAt?: string;
-  venueName: string; // nama tempat
-  address: string; // alamat lengkap
-  mapsUrl?: string; // link Google Maps (kosongkan kalau tidak ada)
-};
-
-export const invitation = {
+const undangan: Undangan = {
   // ---- Dasar ----
-  // slug = bagian akhir alamat web (contoh: situskamu.com/nadia-raka).
-  // Kalau diganti, jalankan sekali:  npx prisma db seed  (RSVP & ucapan lama akan terhapus).
   slug: "nadia-raka",
   title: "Raka & Nadia",
   weddingDate: "2027-06-12T08:00:00+07:00",
   rsvpDeadline: "2027-06-12T00:00:00+07:00",
+
+  // ---- Google Sheet milik pasangan ----
+  // ID ada di alamat sheet: docs.google.com/spreadsheets/d/<ID-DI-SINI>/edit
+  // Kosongkan dulu kalau belum ada: undangan tetap tampil, form RSVP & ucapan belum aktif.
+  sheetId: "",
+
+  // ---- Pengirim ("dari") ----
+  // Tampil di undangan. Bisa diganti per tamu lewat kolom "Dari" di tab Tamu (link ?from=...).
+  sender: "Raka & Nadia",
 
   // ---- Foto besar & musik ----
   coverImage: "/undangan1/generated.png", // halaman pertama
@@ -81,7 +76,7 @@ export const invitation = {
       frameUrl: "/undangan1/generated-12.png",
       instagram: "nadiakirana",
     },
-  ] satisfies Orang[],
+  ],
 
   // ---- Acara & lokasi (boleh tambah/kurangi) ----
   events: [
@@ -101,7 +96,7 @@ export const invitation = {
       address: "Jl. Teratai No. 12, Jakarta Selatan",
       mapsUrl: "https://maps.google.com/?q=Jakarta+Selatan",
     },
-  ] satisfies Acara[],
+  ],
 
   // ---- Galeri foto (boleh tambah/kurangi) ----
   photos: [
@@ -113,3 +108,5 @@ export const invitation = {
     "/undangan1/generated-15.png",
   ],
 };
+
+export default undangan;

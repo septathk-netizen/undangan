@@ -279,25 +279,25 @@ export default function InvitationView({ data: d }: { data: InvitationData }) {
       <section className="relative h-[100svh] min-h-[640px] max-h-[900px] overflow-hidden">
         {d.coverImageUrl && <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${d.coverImageUrl})` }} />}
         <div className="absolute inset-x-0 top-0 h-[62%] bg-gradient-to-b from-cream-light/95 via-cream-light/85 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-cream-light/95 via-cream-light/70 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-t from-cream-light from-45% via-cream-light/90 to-transparent" />
         <div className="absolute inset-[14px] rounded border border-gold" />
-        <div className="absolute inset-x-0 top-[12%] flex flex-col items-center gap-0.5 px-7 text-center">
+        <div className="absolute inset-x-0 top-[12%] flex flex-col items-center gap-0.5 px-7 text-center [@media(max-height:720px)]:top-[7%]">
           <span className="text-[12px] font-semibold tracking-[0.25em]">T H E   W E D D I N G   O F</span>
-          <span className="font-script text-[88px] leading-[1.05] text-name">{bride?.nickname}</span>
-          <span className="text-[28px]">&amp;</span>
-          <span className="font-script text-[88px] leading-[1.05] text-name">{groom?.nickname}</span>
-          <div className="flex items-center gap-3 pt-5"><span className="h-px w-12 bg-gold" /><span className="text-[16px] font-semibold">{dateText}</span><span className="h-px w-12 bg-gold" /></div>
+          <span className="font-script text-[88px] leading-[1.05] text-name [@media(max-height:720px)]:text-[62px]">{bride?.nickname}</span>
+          <span className="text-[28px] [@media(max-height:720px)]:text-[22px]">&amp;</span>
+          <span className="font-script text-[88px] leading-[1.05] text-name [@media(max-height:720px)]:text-[62px]">{groom?.nickname}</span>
+          <div className="flex items-center gap-3 pt-5 [@media(max-height:720px)]:pt-2"><span className="h-px w-12 bg-gold" /><span className="text-[16px] font-semibold">{dateText}</span><span className="h-px w-12 bg-gold" /></div>
         </div>
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3.5 px-8 pb-10">
           {d.guestName && (
-            <div className="flex flex-col items-center gap-0.5 text-center">
-              <p className="text-[14px]">Kepada Yth. <b>{d.guestName}</b></p>
-              <p className="text-[13px] text-sage">dari {d.senderName}</p>
+            <div className="flex flex-col items-center gap-1 text-center">
+              <p className="text-[16px] font-medium text-ink">Kepada Yth. <b className="font-bold">{d.guestName}</b></p>
+              <p className="text-[14px] font-semibold text-sage-dark">dari {d.senderName}</p>
             </div>
           )}
-          <p className="text-center text-[16px] leading-normal">{d.texts.welcome}</p>
+          <p className="text-center text-[17px] font-medium leading-[1.4] text-ink">{d.texts.welcome}</p>
           <button onClick={open} className="h-[52px] w-full rounded-full bg-sage text-[16px] font-semibold tracking-wide text-cream-light">Buka Undangan</button>
-          <span className="text-[12px] text-sage">Geser ke bawah untuk melihat detail</span>
+          <span className="text-[13px] font-medium text-sage-dark">Geser ke bawah untuk melihat detail</span>
         </div>
       </section>
 

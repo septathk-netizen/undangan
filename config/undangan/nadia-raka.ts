@@ -26,7 +26,7 @@ const undangan: Undangan = {
   // ---- Google Sheet milik pasangan ----
   // ID ada di alamat sheet: docs.google.com/spreadsheets/d/<ID-DI-SINI>/edit
   // Kosongkan dulu kalau belum ada: undangan tetap tampil, form RSVP & ucapan belum aktif.
-  sheetId: "",
+  sheetId: "1xlISEiz582J0hkAdRTuA27734rTAfLXYkxBQw7LfJnw",
 
   // ---- Pengirim ("dari") ----
   // Tampil di undangan. Bisa diganti per tamu lewat kolom "Dari" di tab Tamu (link ?from=...).
